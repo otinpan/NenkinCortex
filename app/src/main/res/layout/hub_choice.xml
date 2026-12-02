@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:minHeight="48dp" android:layout_marginBottom="4dp"
+    android:padding="8dp" android:gravity="start|center_vertical"
+    android:textSize="20sp" android:textAllCaps="false"
+    android:background="@drawable/hub_choice_background" android:backgroundTint="@null"
+    android:textColor="@color/hub_choice_text" android:stateListAnimator="@null" />

@@ -1,7 +1,35 @@
 # NenkinCortex — 実装仕様書セット
 2026-12-02 / v0.1 設計案
 
-既存のWindows Androidプロジェクトへこのセットをコピーする。既存AGENTS.mdがある場合は上書きせず統合する。WSL2側のサーバーリポジトリにも docs を同期する（API変更は双方で同じ版を使用）。
+既存のWindows Androidプロジェクトを維持する。仕様書の正本はWindows側のdocs/とし、WSL側は /mnt/d/Rokid/NenkinCortex/docs/ を直接参照する（API変更は双方で同じ版を使用）。Android Studioは使用しない。
+
+## Phase 01の操作・検証
+
+現在のアプリはホーム・アプリ・アシスタント・通知・設定の最小画面です。アプリ登録、AI、通知配信、サーバー連携は後続Phaseで実装します。
+
+- 下／右：次の項目、上／左：前の項目（端では循環）。
+- Enter／テンキーEnter／方向キー中央：決定。子画面ではホームに戻ります。
+- Esc／Androidの戻る：ホームへ戻る。ホームでは画面を終了します。
+- タップでも項目を開けます。選択中は緑背景・黒文字・▶で表示します。
+- キー解放時に1回実行し、リピート・重複UP・キャンセル済みUPを抑止します。回転・再生成では画面とホームの選択位置を保存・復元します。
+
+通常のWindows PowerShellでビルド・単体試験:
+
+```powershell
+.\gradlew.bat assembleDebug testDebugUnitTest
+$adb = 'C:\Android\Sdk\platform-tools\adb.exe'
+& $adb devices -l
+# 接続先が既存RokidVirtualであることを確認してから実行
+& $adb -s emulator-5554 shell getprop ro.boot.qemu.avd_name
+& $adb -s emulator-5554 install -r .\app\build\outputs\apk\debug\app-debug.apk
+& $adb -s emulator-5554 shell am start -W -n com.nenkincortex/.MainActivity
+```
+
+単体試験結果は `app/build/reports/tests/testDebugUnitTest/index.html`。実際の確認画像・画面ツリー・ログは `captures/phase01/` に保存しています（Git対象外）。
+
+`scripts/check-phase01.ps1` は、インストール済みアプリを既存RokidVirtualだけで検証する補助スクリプトです。画面遷移・回転・バックグラウンドプロセス終了後の復元を検査し、回転設定はfinallyで元に戻します。このCodex環境ではPowerShellファイル実行がポリシーで拒否されるため、同ファイルの一括実行は未検証です。今回の結合確認はADBコマンドを個別に実行しました。ポリシー変更は不要です。
+
+主なコード：`MainActivity.kt`（描画・ライフサイクル）、`hub/HubController.kt`（画面状態とMockTrigger）、`hub/KeyPressGate.kt`（重複抑止）、`hub/KeyEventTrigger.kt`（Androidキー変換）、`res/layout/`（XML画面）。
 
 開始順序: [全体仕様](docs/SPECIFICATION.md) → [アーキテクチャ](docs/ARCHITECTURE.md) → [Phase 00](docs/phases/00_environment.md)。USB到着時は途中でも [Phase 13](docs/phases/13_hardware_probe.md) の調査を先行する。各Phaseは実装・試験・記録の単位であり、未検証の実機機能を完成扱いしない。
 

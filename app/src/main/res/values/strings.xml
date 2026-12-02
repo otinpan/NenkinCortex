@@ -1,4 +1,18 @@
 <resources>
     <string name="app_name">NenkinCortex</string>
     <string name="hello_world">Hello World</string>
+    <string name="home">ホーム</string>
+    <string name="apps">アプリ</string>
+    <string name="assistant">アシスタント</string>
+    <string name="notifications">通知</string>
+    <string name="settings">設定</string>
+    <string name="home_message">使う機能を選んでください。</string>
+    <string name="apps_message">登録済みのアプリはありません。</string>
+    <string name="assistant_message">音声・AI機能は準備中です。\n録音は行っていません。</string>
+    <string name="notifications_message">通知はありません。</string>
+    <string name="settings_message">表示：黒背景・緑文字\n操作：方向キー・決定・戻る\nサーバー連携は準備中です。</string>
+    <string name="return_home">ホームに戻る</string>
+    <string name="selected_choice">▶ %1$s</string>
+    <string name="normal_choice">　%1$s</string>
+    <string name="input_help">↑↓ 選択　Enter 決定\nEsc / 戻る　前の画面へ</string>
 </resources>
