@@ -1,0 +1,16 @@
+.gradle/
+.kotlin/
+**/build/
+local.properties
+.idea/
+*.iml
+captures/
+*.jks
+*.keystore
+/docs
+MEMO.md
+AGENTS.md
+Initiate.md
+/Assets
+gradlew.bat
+gradlew

@@ -1,0 +1,11 @@
+// Optional: reuse the existing local debug certificate across build accounts.
+// Only affects debug builds and only when explicitly passed via --init-script.
+gradle.beforeProject { project ->
+    project.pluginManager.withPlugin('com.android.application') {
+        def keyPath = System.getenv('NENKIN_DEBUG_KEYSTORE')
+        if (!keyPath || !new File(keyPath).isFile()) {
+            throw new GradleException('Set NENKIN_DEBUG_KEYSTORE to an existing debug.keystore')
+        }
+        project.android.signingConfigs.getByName('debug').storeFile = new File(keyPath)
+    }
+}
