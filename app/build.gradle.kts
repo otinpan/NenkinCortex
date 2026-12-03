@@ -28,6 +28,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":protocol"))
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.6.4")
     testImplementation("junit:junit:4.13.2")
 }

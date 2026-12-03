@@ -2,6 +2,8 @@
 // Only affects debug builds and only when explicitly passed via --init-script.
 gradle.beforeProject { project ->
     project.pluginManager.withPlugin('com.android.application') {
+        // The negative-test APK intentionally uses its own generated test certificate.
+        if (project.path == ':apps:unauthorized') return
         def keyPath = System.getenv('NENKIN_DEBUG_KEYSTORE')
         if (!keyPath || !new File(keyPath).isFile()) {
             throw new GradleException('Set NENKIN_DEBUG_KEYSTORE to an existing debug.keystore')

@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="com.nenkincortex.permission.BIND_HUB" />
+    <application android:label="サンプル Writer" android:allowBackup="false" android:theme="@style/SampleTheme">
+        <activity android:name="com.nenkincortex.sample.SampleActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+

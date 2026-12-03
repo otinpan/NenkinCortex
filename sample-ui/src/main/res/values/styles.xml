@@ -1,0 +1,17 @@
+<resources>
+    <style name="SampleTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorAccent">#00FF00</item>
+        <item name="android:textColorPrimary">#00FF00</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:buttonStyle">@style/SampleButton</item>
+    </style>
+    <style name="SampleButton" parent="android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/sample_button</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:textColor">@color/sample_button_text</item>
+        <item name="android:layout_marginTop">6dp</item>
+    </style>
+</resources>
+

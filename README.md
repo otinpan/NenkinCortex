@@ -56,6 +56,44 @@ java --add-modules jdk.httpserver scripts/Phase03Mock.java captures/phase03/mock
 
 別ターミナルで同じファイルに `stop`（待受停止）、`good`（復帰）、`invalid`、`missing`、`version`、`http`（503）、`large`、`slow` を書き込み、アプリで手動確認します。終了は `exit` を書き込みます。確認後は接続先を8080に戻します。ユーザーのWSLサーバーを停止する必要はありません。
 
+## Phase 04のアプリ間接続
+
+HubServiceと、独立したWriter／Reader／未許可テストAPKを追加しました。WSLやDevice tokenは不要です。Writer／Readerの「Hubに接続・ping」で疎通を確認し、「Hubから切断」の後でも再接続できます。Hubがなくても端末内カウンターを操作できます。記憶の共有保存はまだ実装していません。
+
+通常のPowerShellで、同じ開発用署名を使用して4 APKと単体試験をビルドします。
+
+```powershell
+$env:NENKIN_DEBUG_KEYSTORE = Join-Path $env:USERPROFILE '.android/debug.keystore'
+.\gradlew.bat --init-script scripts/shared-debug-signing.init.gradle `
+  :app:assembleDebug :apps:sample-writer:assembleDebug `
+  :apps:sample-reader:assembleDebug :apps:unauthorized:assembleDebug testDebugUnitTest
+```
+
+未許可APKだけは `.gradle/phase04-untrusted.keystore` に自動生成する別の使い捨てテスト鍵を使用します。固定のテスト用パスワードは秘密情報ではなく、この鍵を正式署名に使ってはいけません。鍵ファイルはGit対象外です。ネットワークが利用可能なら、全モジュールのAARも作る `assembleDebug` を実行できます。このCodex環境ではAARの注釈抽出に必要なLint依存が不足しているため、上記のAPK指定で検証しています。
+
+既存RokidVirtualであることを確認してインストールします。
+
+```powershell
+$adb = 'C:\Android\Sdk\platform-tools\adb.exe'
+& $adb -s emulator-5554 shell getprop ro.boot.qemu.avd_name
+& $adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk
+& $adb -s emulator-5554 install -r apps/sample-writer/build/outputs/apk/debug/sample-writer-debug.apk
+& $adb -s emulator-5554 install -r apps/sample-reader/build/outputs/apk/debug/sample-reader-debug.apk
+& $adb -s emulator-5554 install -r apps/unauthorized/build/outputs/apk/debug/unauthorized-debug.apk
+& $adb -s emulator-5554 shell am start -n com.nenkincortex.writer/com.nenkincortex.sample.SampleActivity
+```
+
+Readerはパッケージを `com.nenkincortex.reader`、未許可APKは `com.nenkincortex.unauthorized` に替えて起動できます。未許可APKのpingはSDKを通さず直接bindし、Androidの署名権限による拒否を確認します。
+
+debug APKに含まれるIPC契約試験は、各サンプルの別UIDで8件ずつ実行します（検証中のサンプル画面は終了します）。
+
+```powershell
+& $adb -s emulator-5554 shell am instrument -w com.nenkincortex.writer/com.nenkincortex.sample.IpcInstrumentation
+& $adb -s emulator-5554 shell am instrument -w com.nenkincortex.reader/com.nenkincortex.sample.IpcInstrumentation
+```
+
+コードの役割：`protocol`はAIDL契約、`hub-sdk`は接続とsuspend API、`app/.../ipc`はHubService、`sample-ui`は検証画面の共通コード、`apps/`はそれぞれ別APKの定義です。単体49件、IPC契約16件とエミュレーターでのライフサイクル・拒否・フォールバックを確認しました。詳細は [Hub API](docs/HUB_API.md) と [実施記録](docs/STATUS.md) を参照してください。
+
 ## Phase一覧
 
 - [00 環境調査・固定](docs/phases/00_environment.md) — 実機: 不要
