@@ -4,6 +4,7 @@ plugins {
 }
 
 android {
+    buildFeatures { buildConfig = true }
     namespace = "com.nenkincortex"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
@@ -27,5 +28,6 @@ kotlin {
 }
 
 dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.6.4")
     testImplementation("junit:junit:4.13.2")
 }

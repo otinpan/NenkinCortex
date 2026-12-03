@@ -15,11 +15,13 @@ import com.nenkincortex.hub.HubScreen
 import com.nenkincortex.hub.HubState
 import com.nenkincortex.hub.InputAction
 import com.nenkincortex.hub.KeyEventTrigger
+import com.nenkincortex.network.ConnectionSettings
 
 class MainActivity : Activity() {
     private lateinit var controller: HubController
     private val input = KeyEventTrigger()
     private lateinit var choices: LinearLayout
+    private lateinit var connection: ConnectionSettings
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,6 +33,9 @@ class MainActivity : Activity() {
         // R references resources under src/main/res.
         setContentView(R.layout.activity_main)
         choices = findViewById(R.id.choices)
+        connection = ConnectionSettings(this, savedInstanceState, changed = {
+            if (controller.state.screen == HubScreen.SETTINGS) render()
+        })
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT
@@ -43,11 +48,18 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         input.start(::navigate)
+        render()
     }
 
     override fun onPause() {
         input.stop()
+        connection.cancel()
         super.onPause()
+    }
+
+    override fun onDestroy() {
+        connection.destroy()
+        super.onDestroy()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -65,12 +77,27 @@ class MainActivity : Activity() {
     override fun onBackPressed() = navigate(InputAction.BACK)
 
     override fun onSaveInstanceState(outState: Bundle) {
+        connection.save(outState)
         outState.putString("hub.screen", controller.state.screen.name)
         outState.putInt("hub.selection", controller.state.homeSelection)
         super.onSaveInstanceState(outState)
     }
 
     private fun navigate(action: InputAction) {
+        if (controller.state.screen == HubScreen.SETTINGS) {
+            when (action) {
+                InputAction.NEXT -> connection.selection = (connection.selection + 1) % 3
+                InputAction.PREVIOUS -> connection.selection = (connection.selection + 2) % 3
+                InputAction.SELECT -> when (connection.selection) {
+                    0 -> { connection.editAddress(); return }
+                    1 -> { connection.check(); return }
+                    2 -> { connection.cancel(); controller.dispatch(InputAction.BACK) }
+                }
+                InputAction.BACK -> { connection.cancel(); controller.dispatch(InputAction.BACK) }
+            }
+            render()
+            return
+        }
         if (controller.dispatch(action)) finish() else render()
     }
 
@@ -92,19 +119,27 @@ class MainActivity : Activity() {
         }
         findViewById<TextView>(R.id.screen_title).setText(title)
         findViewById<TextView>(R.id.screen_message).setText(message)
+        if (state.screen == HubScreen.SETTINGS) findViewById<TextView>(R.id.screen_message).text = connection.message()
         choices.removeAllViews()
         val labels = if (state.screen == HubScreen.HOME) {
             listOf(R.string.apps, R.string.assistant, R.string.notifications, R.string.settings)
+        } else if (state.screen == HubScreen.SETTINGS) {
+            listOf(R.string.connection_edit, R.string.connection_check, R.string.return_home)
         } else listOf(R.string.return_home)
         labels.forEachIndexed { index, label ->
             val button = layoutInflater.inflate(R.layout.hub_choice, choices, false) as Button
-            val selected = state.screen != HubScreen.HOME || index == state.homeSelection
+            val selected = when (state.screen) {
+                HubScreen.HOME -> index == state.homeSelection
+                HubScreen.SETTINGS -> index == connection.selection
+                else -> true
+            }
             button.text = getString(if (selected) R.string.selected_choice else R.string.normal_choice, getString(label))
             button.isSelected = selected
             button.setOnClickListener {
                 if (controller.state.screen == HubScreen.HOME) {
                     while (controller.state.homeSelection != index) controller.dispatch(InputAction.NEXT)
                 }
+                if (controller.state.screen == HubScreen.SETTINGS) connection.selection = index
                 navigate(InputAction.SELECT)
             }
             choices.addView(button)

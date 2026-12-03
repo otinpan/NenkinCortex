@@ -15,4 +15,22 @@
     <string name="selected_choice">▶ %1$s</string>
     <string name="normal_choice">　%1$s</string>
     <string name="input_help">↑↓ 選択　Enter 決定\nEsc / 戻る　前の画面へ</string>
+    <string name="connection_edit">接続先を変更</string>
+    <string name="connection_check">接続を確認</string>
+    <string name="save">保存</string>
+    <string name="cancel">キャンセル</string>
+    <string name="connection_summary">接続先：%1$s\n%2$s</string>
+    <string name="connection_unchecked">未確認</string>
+    <string name="connection_checking">接続確認中…</string>
+    <string name="connection_connected">前回確認：正常（ok / v1）</string>
+    <string name="connection_offline">接続できません。起動・接続先を確認してください。</string>
+    <string name="connection_timeout">タイムアウト。再確認できます。</string>
+    <string name="connection_http_error">HTTPエラー：%1$d</string>
+    <string name="connection_invalid">サーバーの応答が不正です。</string>
+    <string name="connection_incompatible">APIバージョンが非対応です。</string>
+    <string name="connection_canceled">接続確認を中止しました。</string>
+    <string name="connection_not_set">未設定</string>
+    <string name="connection_bad_url">接続先URLを確認してください。</string>
+    <string name="connection_url_help_debug">例：http://10.0.2.2:8080\nHTTPはエミュレーター・localhostのみ。パス・認証情報は入力しません。</string>
+    <string name="connection_url_help_release">HTTPSの接続先を入力してください。パス・認証情報は入力しません。</string>
 </resources>

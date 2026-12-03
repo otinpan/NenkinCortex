@@ -5,10 +5,10 @@
 
 ## Phase 01の操作・検証
 
-現在のアプリはホーム・アプリ・アシスタント・通知・設定の最小画面です。アプリ登録、AI、通知配信、サーバー連携は後続Phaseで実装します。
+現在のアプリはホーム・アプリ・アシスタント・通知・設定の最小画面と、Phase 03のサーバー接続確認を備えます。アプリ登録、AI、通知配信は後続Phaseで実装します。
 
 - 下／右：次の項目、上／左：前の項目（端では循環）。
-- Enter／テンキーEnter／方向キー中央：決定。子画面ではホームに戻ります。
+- Enter／テンキーEnter／方向キー中央：決定。設定画面では選択した操作を実行し、その他の子画面ではホームに戻ります。
 - Esc／Androidの戻る：ホームへ戻る。ホームでは画面を終了します。
 - タップでも項目を開けます。選択中は緑背景・黒文字・▶で表示します。
 - キー解放時に1回実行し、リピート・重複UP・キャンセル済みUPを抑止します。回転・再生成では画面とホームの選択位置を保存・復元します。
@@ -37,6 +37,24 @@ $adb = 'C:\Android\Sdk\platform-tools\adb.exe'
 - [セキュリティ](docs/SECURITY.md) / [実機・資料](docs/HARDWARE.md) / [進捗](docs/STATUS.md)
 
 エージェントへの初回指示例: 「AGENTS.md と docs/SPECIFICATION.md、docs/phases/00_environment.md を読み、既存構成を調査して Phase 00 のみ実行してください。完了条件を検証し STATUS.md に結果を記録してください。実機はUSB未到着のため操作しないこと。」
+
+## Phase 03の接続確認
+
+WSLサーバーが起動している状態で、Windowsの `curl.exe http://localhost:8080/health` が `{"status":"ok","apiVersion":"v1"}` を返すことを確認します。エミュレーターでは、ホーム → 設定 →「接続を確認」を選びます。debug版の初期接続先は `http://10.0.2.2:8080`。「前回確認：正常（ok / v1）」が成功です。このhealth確認にDevice tokenの入力は不要です。
+
+「接続先を変更」でURLを保存できます。HTTPはdebug版のエミュレーター／localhostに限り、release版はHTTPSのみです。接続先変更後は未確認に戻ります。常時監視や自動再接続はせず、通信失敗後は再度「接続を確認」を選びます。
+
+ビルド・単体試験は上記と同じ `assembleDebug testDebugUnitTest`。31件の単体試験に加え、RokidVirtualとWSLの接続、およびテスト用HTTPサーバーによる異常系を確認済みです。結果・制限は [STATUS](docs/STATUS.md)、画像・ログは `captures/phase03/` にあります。
+
+停止・復帰などを再現する補助サーバー（Windowsの127.0.0.1:18080のみ使用）は、別のPowerShellで次のように起動できます。アプリの接続先を一時的に `http://10.0.2.2:18080` にして使用します。
+
+```powershell
+New-Item -ItemType Directory -Force captures/phase03 | Out-Null
+Set-Content captures/phase03/mock-mode.txt good -Encoding ASCII
+java --add-modules jdk.httpserver scripts/Phase03Mock.java captures/phase03/mock-mode.txt
+```
+
+別ターミナルで同じファイルに `stop`（待受停止）、`good`（復帰）、`invalid`、`missing`、`version`、`http`（503）、`large`、`slow` を書き込み、アプリで手動確認します。終了は `exit` を書き込みます。確認後は接続先を8080に戻します。ユーザーのWSLサーバーを停止する必要はありません。
 
 ## Phase一覧
 
